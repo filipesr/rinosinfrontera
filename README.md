@@ -4,6 +4,8 @@ Formulário de levantamento de requisitos para o site do curso médico Rino sin 
 
 **Demo:** https://rinosinfrontera.vercel.app
 
+![Screenshot — Rino sin Frontera — Checklist de requisitos](screenshot.png)
+
 ## O que é
 
 Não é o site do curso — é a ferramenta que antecede o site.
