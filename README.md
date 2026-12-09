@@ -12,7 +12,9 @@ Não é o site do curso — é a ferramenta que antecede o site.
 
 Levantar requisitos com um cliente que não é da área costuma virar troca de áudios e listas soltas. Aqui a conversa vira um formulário: 18 seções cobrindo tudo que um site de curso precisa decidir, cada uma com opções para marcar e um campo aberto para o que não couber nas opções. O cliente responde no ritmo dele, revisa antes de mandar e o briefing chega estruturado.
 
-## As 18 seções
+## Funcionalidades
+
+### As 18 seções
 
 | # | Seção | # | Seção |
 | --- | --- | --- | --- |
@@ -28,12 +30,12 @@ Levantar requisitos com um cliente que não é da área costuma virar troca de �
 
 Cada seção combina múltipla escolha com texto livre, então o cliente responde rápido no que já está decidido e escreve só onde precisa.
 
-## O que resolve na prática
+### O que resolve na prática
 
 - **Barra de progresso** — o formulário é longo; mostrar "7 de 18" evita abandono no meio.
 - **Prévia antes de enviar** — o cliente lê a mensagem montada antes de mandar, sem surpresa.
 - **Copiar respostas** — botão para levar o briefing para onde quiser, sem depender do envio.
-- **Envio duplo** — dispara o e-mail formatado e abre o WhatsApp na mesma ação. O e-mail é o registro; o WhatsApp é o aviso que a pessoa realmente vê.
+- **Envio duplo** — dispara o e-mail formatado e abre o WhatsApp na mesma ação. O e-mail é o registro; o WhatsApp é o aviso que a pessoa realmente vê. Se o e-mail falhar, o WhatsApp abre mesmo assim.
 - **Bilíngue** — espanhol e português do Brasil, trocados a qualquer momento sem perder o que já foi preenchido. O curso atende os dois públicos.
 - **Formulário vazio é recusado** — validação no servidor impede envio sem nenhuma resposta.
 
@@ -41,31 +43,44 @@ Cada seção combina múltipla escolha com texto livre, então o cliente respond
 
 | Camada | Tecnologia |
 | --- | --- |
-| Framework | Next.js (App Router + Route Handler) |
-| UI | React, Tailwind CSS |
+| Framework | Next.js 16 (App Router + Route Handler) |
+| UI | React 19, Tailwind CSS 4 |
 | Estado | Hook próprio (`useFormState`) |
 | Idiomas | Dicionários tipados em TypeScript (`src/i18n/`), sem biblioteca |
-| E-mail | Mailtrap, com corpo em HTML e texto puro |
+| E-mail | Mailtrap (SDK `mailtrap` 4), com corpo em HTML e texto puro |
 | Deploy | Vercel |
 
 Sem banco de dados: a resposta vai direto para o e-mail e para o WhatsApp. Para um formulário que cada cliente preenche uma vez, persistir seria peso sem retorno.
 
+## Estrutura do projeto
+
+```
+src/
+  app/page.tsx            # página única do formulário (prévia, cópia, envio)
+  app/api/send/route.ts   # POST: valida e envia o e-mail via Mailtrap
+  components/             # cartão de seção, checkboxes, barra de progresso, prévia, troca de idioma
+  hooks/useFormState.ts   # estado das respostas
+  i18n/                   # dicionários es.ts e pt.ts com as 18 seções
+  utils/formatMessage.ts  # monta a mensagem de WhatsApp e o e-mail (HTML e texto)
+```
+
 ## Rodando localmente
 
+Pré-requisitos: Node.js e npm (o repo usa `package-lock.json`).
+
 ```bash
-pnpm install
-pnpm dev
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-`.env.local`:
+| Variável | Para quê |
+| --- | --- |
+| `MAILTRAP_TOKEN` | Token da API do Mailtrap |
+| `EMAIL_TO` | Destinatário do briefing |
+| `EMAIL_FROM` | Remetente (padrão `hello@demomailtrap.com`) |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número que recebe a mensagem no WhatsApp, só dígitos com DDI |
 
-```
-MAILTRAP_TOKEN=
-EMAIL_TO=
-EMAIL_FROM=
-NEXT_PUBLIC_WHATSAPP_NUMBER=
-```
-
-## Adaptando para outro cliente
+### Adaptando para outro cliente
 
 As seções não estão no código — estão nos dicionários. Para reaproveitar o formulário em outro projeto, edite `src/i18n/es.ts` e `src/i18n/pt.ts`: cada item do array `sections` vira um cartão na tela, com suas opções e seu campo de texto. Nenhum componente precisa ser tocado.
